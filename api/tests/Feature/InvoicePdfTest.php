@@ -236,6 +236,29 @@ class InvoicePdfTest extends TestCase
         $this->assertLessThan($this->find($pdf, 'Customer Signature')['yMm'] - 3.0, $policy['baselineMm']);
     }
 
+    #[Test]
+    public function the_licence_numbers_switched_on_print_in_the_letterhead_and_off_leave_no_label(): void
+    {
+        SiteSetting::query()->updateOrCreate(['key' => 'licences'], ['value' => [
+            'civilAviation' => ['number' => '0017318', 'enabled' => true], 'iata' => ['number' => '42312345', 'enabled' => true],
+        ]]);
+        $pdf = $this->inspect($this->renderPdf(true), inkBottomMm: self::LETTERHEAD_BOTTOM_MM);
+
+        // One line inside the letterhead, above where the content starts, whole.
+        $line = $this->find($pdf, 'Civil Aviation: 0017318 · IATA: 42312345');
+        $this->assertLessThan(self::LETTERHEAD_BOTTOM_MM - 3.0, $line['yMm'], 'inside the letterhead, above its rule');
+        $this->assertSame(1, $pdf['pages']);
+
+        SiteSetting::query()->where('key', 'licences')->update(['value' => json_encode([
+            'civilAviation' => ['number' => '0017318', 'enabled' => false], 'iata' => ['number' => '42312345', 'enabled' => false],
+        ])]);
+        $texts = $this->texts($this->renderPdf(true));
+        $joined = preg_replace('/\s+/u', '', implode('', $texts));
+        $this->assertStringNotContainsString('CivilAviation', $joined);
+        $this->assertStringNotContainsString('IATA', $joined);
+        $this->assertPdfContains('Bhabaghure Holidays Aviation', $texts);
+    }
+
     private function renderPdf(bool $header, ?Invoice $invoice = null): string
     {
         try {

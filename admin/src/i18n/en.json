@@ -1384,7 +1384,22 @@
     "brandEn": "Short name (English)",
     "address": "Office address",
     "addressHint": "Shown in the contact section and on invoices.",
-    "civilAviationNo": "Civil Aviation licence number",
+    "licences": {
+      "title": "Licences",
+      "hint": "Registration numbers printed on invoices, quotations, slips, brochures and the website. A number switched off is kept but not printed.",
+      "printed": "Printed on documents and the website.",
+      "notPrinted": "Not printed anywhere.",
+      "civilAviation": {
+        "label": "Civil Aviation registration",
+        "number": "Civil Aviation number",
+        "hint": "As on the licence, e.g. 0017318."
+      },
+      "iata": {
+        "label": "IATA accreditation",
+        "number": "IATA number",
+        "hint": "The IATA agency code, 7 or 8 digits. Spaces and dashes are removed."
+      }
+    },
     "opens": "Opens (hour)",
     "closes": "Closes (hour)",
     "hourHint": "24-hour clock, e.g. 9 and 19.",

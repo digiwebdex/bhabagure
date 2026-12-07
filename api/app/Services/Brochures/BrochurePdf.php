@@ -9,6 +9,7 @@ use App\Models\VisaService;
 use App\Services\Invoices\InvoicePdf;
 use App\Services\Invoices\InvoiceView;
 use App\Support\Brand;
+use App\Support\Licences;
 use App\Support\Money;
 use App\Support\Pricing\PriceGrid;
 use App\Support\Pricing\PricingConfig;
@@ -25,9 +26,10 @@ class BrochurePdf
 {
     /**
      * Bump when a template changes, so stored PDFs are made again. 6: group tours as a photo brochure (2026-10-27);
-     * 7: customized trips too; 8: the overview (2026-10-28).
+     * 7: customized trips too; 8: the overview (2026-10-28); 9: the IATA number beside the Civil Aviation one, each only
+     * while switched on (2026-12-08).
      */
-    public const TEMPLATE_VERSION = 8;
+    public const TEMPLATE_VERSION = 9;
 
     /** Group sizes a package without a grid is priced for in the brochure. */
     private const SLAB_SIZES = [1, 2, 3, 4, 6, 10];
@@ -167,7 +169,7 @@ class BrochurePdf
         $config = PricingConfig::current();
         $key = sha1(implode('|', [self::TEMPLATE_VERSION, 'package', $package->id, $package->updated_at?->getTimestamp(), $category, $pax, $locale,
             json_encode($config->slabs), $config->singleRoomSupplementPercent, $config->serviceChargePercent, now('Asia/Dhaka')->toDateString(),
-            $package->isGroupTour() ? json_encode(self::upcomingDepartures($package)) : '', BrochurePhotos::fingerprint($package), Brand::fingerprint(),
+            $package->isGroupTour() ? json_encode(self::upcomingDepartures($package)) : '', BrochurePhotos::fingerprint($package), Brand::fingerprint(), Licences::fingerprint(),
             self::printedContent($package)]));
 
         return $this->stored("brochures/packages/{$package->id}/{$key}.pdf", fn () => $this->packageHtml($package, $category, $pax, $locale, forPdf: true));
@@ -186,7 +188,7 @@ class BrochurePdf
 
     public function visaPdf(VisaService $visa, string $locale): string
     {
-        $key = sha1(implode('|', [self::TEMPLATE_VERSION, 'visa', $visa->id, $visa->updated_at?->getTimestamp(), $locale, now('Asia/Dhaka')->toDateString(), Brand::fingerprint()]));
+        $key = sha1(implode('|', [self::TEMPLATE_VERSION, 'visa', $visa->id, $visa->updated_at?->getTimestamp(), $locale, now('Asia/Dhaka')->toDateString(), Brand::fingerprint(), Licences::fingerprint()]));
 
         return $this->stored("brochures/visas/{$visa->id}/{$key}.pdf", fn () => $this->visaHtml($visa, $locale, forPdf: true));
     }

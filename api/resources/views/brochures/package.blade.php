@@ -329,7 +329,7 @@
   <div class="cta">
     <h2><span class="eyebrow">{{ $l('বুকিং', 'Booking') }}</span>{{ $l('সিট বুক করতে যোগাযোগ করুন', 'To book your seat, contact us') }}</h2>
     <p class="reach">@if ($company['phones']){{ $company['phones'] }}@endif @if ($company['email']) · {{ $company['email'] }}@endif</p>
-    <p>@if ($company['website']){{ $company['website'] }}@endif @if ($company['civilAviationNo']) · {{ $l('সিভিল এভিয়েশন নিবন্ধন নম্বর', 'Civil Aviation registration no.') }} {{ $company['civilAviationNo'] }}@endif</p>
+    <p>@if ($company['website']){{ $company['website'] }}@endif @if ($company['civilAviationNo']) · {{ $l('সিভিল এভিয়েশন নিবন্ধন নম্বর', 'Civil Aviation registration no.') }} {{ $company['civilAviationNo'] }}@endif @if ($company['iataNo']) · {{ $l('আইএটিএ নম্বর', 'IATA no.') }} {{ $company['iataNo'] }}@endif</p>
   </div>
 </body>
 </html>

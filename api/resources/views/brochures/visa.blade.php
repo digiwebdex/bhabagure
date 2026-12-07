@@ -95,7 +95,7 @@
 
   <p class="foot">
     {{ $l('আবেদন বা প্রশ্নের জন্য', 'To apply or ask') }}: @if ($company['phones']){{ $company['phones'] }}@endif @if ($company['email']) · {{ $company['email'] }}@endif @if ($company['website']) · {{ $company['website'] }}@endif
-    @if ($company['civilAviationNo'])<br>{{ $l('সিভিল এভিয়েশন নিবন্ধন নম্বর', 'Civil Aviation registration no.') }} {{ $company['civilAviationNo'] }}@endif
+    @if ($company['civilAviationNo'] || $company['iataNo'])<br>{{ implode(' · ', array_filter([$company['civilAviationNo'] ? $l('সিভিল এভিয়েশন নিবন্ধন নম্বর', 'Civil Aviation registration no.').' '.$company['civilAviationNo'] : null, $company['iataNo'] ? $l('আইএটিএ নম্বর', 'IATA no.').' '.$company['iataNo'] : null])) }}@endif
   </p>
 </div>
 </body>

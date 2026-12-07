@@ -10,6 +10,7 @@ use App\Models\SiteSetting;
 use App\Services\AuditLogger;
 use App\Services\Customers\LoginCodes;
 use App\Support\Brand;
+use App\Support\Licences;
 use App\Support\Payments\EmiRates;
 use App\Support\Payments\PaymentOptions;
 use App\Support\WebsiteFeatures;
@@ -42,7 +43,17 @@ class SiteSettingController extends Controller
             'value.website' => ['nullable', 'url:https', 'max:255'],
         ],
         'address' => ['value' => ['required', 'string', 'max:500']],
-        'civilAviationNo' => ['value' => ['required', 'string', 'max:40']],
+        // docs/licence-numbers.md: each number may be kept while switched off, and is needed while switched on.
+        'licences' => [
+            'value' => ['required', 'array'],
+            'value.civilAviation' => ['required', 'array'],
+            'value.civilAviation.enabled' => ['required', 'boolean'],
+            'value.civilAviation.number' => ['nullable', 'required_if_accepted:value.civilAviation.enabled', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9\/.\- ]*$/'],
+            'value.iata' => ['required', 'array'],
+            'value.iata.enabled' => ['required', 'boolean'],
+            // IATA's agency code: 7 digits and a check digit, often written in groups ("42-3 1234 5").
+            'value.iata.number' => ['nullable', 'required_if_accepted:value.iata.enabled', 'string', 'regex:/^(?:\d[\s-]*){7,8}$/'],
+        ],
         'hours' => [
             'value.opens' => ['required', 'integer', 'between:0,23'],
             'value.closes' => ['required', 'integer', 'between:1,24', 'gt:value.opens'],
@@ -114,6 +125,8 @@ class SiteSettingController extends Controller
         }
         // The EMI rates as the website uses them: the chart until they are first saved.
         $settings[SiteSettingKeys::EMI] = EmiRates::settings();
+        // Both numbers with their switches, even before the card is first saved.
+        $settings[SiteSettingKeys::LICENCES] = Licences::settings();
 
         // Beside the booking check's switch: whether a code has ever reached a customer (docs/booking-phone-verification.md).
         return response()->json(['data' => (object) $settings, 'meta' => ['codes' => LoginCodes::deliveryStatus()]]);
@@ -138,6 +151,7 @@ class SiteSettingController extends Controller
                 SiteSettingKeys::BOOKING => ['verifyPhone' => filter_var($validated['value']['verifyPhone'], FILTER_VALIDATE_BOOLEAN)],
                 SiteSettingKeys::BRAND => collect(Brand::SLOTS)->mapWithKeys(fn (string $slot) => [$slot => isset($validated['value'][$slot]) ? (int) $validated['value'][$slot] : null])->all(),
                 SiteSettingKeys::EMI => EmiRates::normalize($validated['value']),
+                SiteSettingKeys::LICENCES => Licences::normalize($validated['value']),
                 SiteSettingKeys::FEATURES => collect(WebsiteFeatures::KEYS)->mapWithKeys(fn (string $feature) => [$feature => filter_var($validated['value'][$feature], FILTER_VALIDATE_BOOLEAN)])->all(),
                 default => $validated['value'],
             },

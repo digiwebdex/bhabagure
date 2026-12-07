@@ -6,7 +6,13 @@ namespace App\Http\Controllers\Api\V1\Public;
 final class SiteSettingKeys
 {
     /** Shape: web/src/lib/content/types.ts SiteSettings. */
-    public const PUBLIC = ['company', 'contact', 'address', 'civilAviationNo', 'hours', 'stats'];
+    public const PUBLIC = ['company', 'contact', 'address', 'hours', 'stats'];
+
+    /**
+     * The Civil Aviation and IATA numbers with their switches (docs/licence-numbers.md, App\Support\Licences). Served to
+     * the website as `civilAviationNo` and `iataNo`, each only while switched on: never the switches themselves.
+     */
+    public const LICENCES = 'licences';
 
     /**
      * How customers pay by hand (docs/phase-8-visa-quotes-pricing-downloads.md §4.F), edited in Site settings. Not served
@@ -45,7 +51,7 @@ final class SiteSettingKeys
     public const EMI = 'emi';
 
     /** The keys Admin → Site settings edits. */
-    public const STAFF_EDITABLE = [...self::PUBLIC, self::PAYMENT, self::BOOKING, self::FEATURES, self::BRAND, self::EMI];
+    public const STAFF_EDITABLE = [...self::PUBLIC, self::LICENCES, self::PAYMENT, self::BOOKING, self::FEATURES, self::BRAND, self::EMI];
 
     /** Edited on the Pricing screen, served by GET /public/pricing. */
     public const PRICING = 'pricing';

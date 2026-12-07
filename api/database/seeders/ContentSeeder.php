@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\ContentStatus;
 use App\Enums\PackageStatus;
+use App\Http\Controllers\Api\V1\Public\SiteSettingKeys;
 use App\Models\Addon;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
@@ -16,6 +17,7 @@ use App\Models\Tag;
 use App\Models\TeamMember;
 use App\Models\TourPackage;
 use App\Support\HtmlSanitizer;
+use App\Support\Licences;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -218,7 +220,16 @@ class ContentSeeder extends Seeder
 
     private function seedSettings(): void
     {
-        foreach ($this->read('settings.json') as $key => $value) {
+        $settings = $this->read('settings.json');
+        // The seed is in the website's shape; the API keeps both numbers in `licences`, each switched on when there is
+        // one (docs/licence-numbers.md).
+        SiteSetting::query()->firstOrCreate(['key' => SiteSettingKeys::LICENCES], ['value' => Licences::normalize([
+            'civilAviation' => ['number' => $settings['civilAviationNo'] ?? null, 'enabled' => filled($settings['civilAviationNo'] ?? null)],
+            'iata' => ['number' => $settings['iataNo'] ?? null, 'enabled' => filled($settings['iataNo'] ?? null)],
+        ])]);
+        unset($settings['civilAviationNo'], $settings['iataNo']);
+
+        foreach ($settings as $key => $value) {
             // null is "nothing chosen" (the hero video: the website plays its own, docs/hero-video.md): no row to make.
             if ($value !== null) {
                 SiteSetting::query()->firstOrCreate(['key' => $key], ['value' => $value]);

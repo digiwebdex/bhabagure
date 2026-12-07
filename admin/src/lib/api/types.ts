@@ -373,7 +373,11 @@ export type SiteSettings = {
     website: string | null
   }
   address?: string
-  civilAviationNo?: string
+  /**
+   * The Civil Aviation and IATA numbers (docs/licence-numbers.md): each printed on invoices, quotations, slips, brochures
+   * and the website only while switched on. Always sent; a number switched off is kept.
+   */
+  licences?: { civilAviation: Licence; iata: Licence }
   hours?: { opens: number; closes: number }
   stats?: { topReelViewsThousands: number; banglaSupportPercent: number }
   /** How customers pay by hand (docs/phase-8-visa-quotes-pricing-downloads.md §4.F). Each method is optional. */
@@ -403,3 +407,6 @@ export type WebsiteFeature = (typeof WEBSITE_FEATURES)[number]
 
 /** Beside the booking check's switch: when a one-time code last reached a customer, and when one last couldn't be sent. */
 export type CodeDelivery = { lastSentAt: string | null; lastFailedAt: string | null }
+
+/** One registration number in Site settings → Licences: null while empty; printed only while enabled. */
+export type Licence = { number: string | null; enabled: boolean }

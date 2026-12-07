@@ -143,7 +143,7 @@ class LandingBrochurePdf
             BrochurePdf::upcomingDepartures($package),
             BrochurePhotos::fingerprint($package),
             [$config->slabs, $config->singleRoomSupplementPercent, $config->serviceChargePercent],
-            SiteSetting::query()->whereIn('key', SiteSettingKeys::PUBLIC)->orderBy('key')->get(['key', 'value', 'updated_at'])->toArray(),
+            SiteSetting::query()->whereIn('key', [...SiteSettingKeys::PUBLIC, SiteSettingKeys::LICENCES])->orderBy('key')->get(['key', 'value', 'updated_at'])->toArray(),
             // The reviews and videos it prints (§9).
             array_map(fn (Review $review) => [$review->id, $review->updated_at?->getTimestamp()], PublicContent::landingReviews($page)),
             $page->videos()->get(['section', 'url', 'title_en', 'title_bn', 'sort_order'])->toArray(),

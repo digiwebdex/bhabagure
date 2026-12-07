@@ -24,6 +24,7 @@
   },
   "address": "AMENA VILLA, 213/5, Lift-08, Flat-8C, 60 Feet Road, Agargaon, Dhaka 1207",
   "civilAviationNo": "0017318",
+  "iataNo": null,
   "hours": {
     "opens": 9,
     "closes": 19

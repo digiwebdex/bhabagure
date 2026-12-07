@@ -11,6 +11,7 @@ use App\Services\Ledger\LedgerService;
 use App\Support\AmountInWords;
 use App\Support\Barcode\Code128;
 use App\Support\Brand;
+use App\Support\Licences;
 use App\Support\Money;
 use App\Support\Numerals;
 use App\Support\Payments\PaymentOptions;
@@ -26,10 +27,11 @@ final class InvoiceView
      * 5: English only (2026-09-19); 6: a smaller logo (2026-09-23); 7: notes of any length run on to further pages, and a
      * line's detail prints under it (2026-10-01); 8: the signatures at the foot of the last page (2026-10-01); 9: reversed
      * payments and their reversals left off (2026-10-16); 10: payment dates in Dhaka time (2026-10-22); 11: the refund policy link at the
-     * foot (2026-10-22); 12: what a line sold, its PNR or reservation number and dates, under it (2026-11-04). A stored PDF
-     * from before is made again.
+     * foot (2026-10-22); 12: what a line sold, its PNR or reservation number and dates, under it (2026-11-04); 13: "Civil
+     * Aviation: … · IATA: …" in the letterhead, each only while switched on (2026-12-08). A stored PDF from before is made
+     * again.
      */
-    public const TEMPLATE_VERSION = '12';
+    public const TEMPLATE_VERSION = '13';
 
     /**
      * Printed at the foot of every invoice (the client, 2026-10-22): a reference only, never a claim the customer agreed
@@ -216,6 +218,7 @@ final class InvoiceView
     {
         $company = SiteSetting::get('company', []);
         $contact = SiteSetting::get('contact', []);
+        $licences = Licences::shown();
 
         return [
             'name' => $company['name']['en'] ?? 'Bhabaghure Holidays Aviation',
@@ -224,7 +227,9 @@ final class InvoiceView
             'phones' => implode(', ', array_filter([isset($contact['phone']) ? $this->phone($contact['phone']) : null, isset($contact['phoneAlt']) ? $this->phone($contact['phoneAlt']) : null])),
             // Printed beside the main lines so a customer can check the number automated WhatsApp messages come from.
             'notificationsWhatsapp' => ! empty($contact['notificationsWhatsapp']) ? $this->phone($contact['notificationsWhatsapp']) : null,
-            'civilAviationNo' => SiteSetting::get('civilAviationNo'),
+            // Each registration number only while switched on in Site settings → Licences, else null (docs/licence-numbers.md).
+            'civilAviationNo' => $licences['civilAviation'],
+            'iataNo' => $licences['iata'],
             'website' => isset($contact['website']) ? preg_replace('#^https?://#', '', rtrim($contact['website'], '/')) : null,
             'facebook' => isset($contact['facebook']) ? preg_replace('#^https?://(www\.)?#', '', rtrim($contact['facebook'], '/')) : null,
         ];

@@ -172,7 +172,12 @@
         <span>{{ $company['address'] }}</span>
         {{-- email_off: Cloudflare otherwise swaps e-mail addresses for "[email protected]" on pages it serves, and the
              script that swaps them back does not run in the invoice view (seen 2026-09-19). --}}
-        <span><!--email_off-->@if ($company['email'])Email: {{ $company['email'] }}<br>@endif<!--/email_off--> @if ($company['phones'])Mobile: {{ $company['phones'] }}<br>@endif @if ($company['civilAviationNo'])Tax No: Civil Aviation No- {{ $company['civilAviationNo'] }}@endif</span>
+        <span><!--email_off-->@if ($company['email'])Email: {{ $company['email'] }}<br>@endif<!--/email_off--> @if ($company['phones'])Mobile: {{ $company['phones'] }}@endif</span>
+        {{-- The registration numbers switched on in Site settings → Licences, on one line so the letterhead keeps its
+             height (docs/licence-numbers.md); none switched on, no line. --}}
+        @if ($company['civilAviationNo'] || $company['iataNo'])
+          <span class="num" data-region="licences">{{ implode(' · ', array_filter([$company['civilAviationNo'] ? 'Civil Aviation: '.$company['civilAviationNo'] : null, $company['iataNo'] ? 'IATA: '.$company['iataNo'] : null])) }}</span>
+        @endif
         @if ($company['website'])<span class="web num">{{ $company['website'] }}</span>@endif
       </div>
     </header>

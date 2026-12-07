@@ -299,7 +299,12 @@ export interface SiteSettings {
     website: string;
   };
   address: string;
-  civilAviationNo: string;
+  /**
+   * The registration numbers switched on in Site settings → Licences (docs/licence-numbers.md); null (or absent, from
+   * an older API) while switched off, and the website leaves it out.
+   */
+  civilAviationNo?: string | null;
+  iataNo?: string | null;
   hours: { opens: number; closes: number };
   stats: { topReelViewsThousands: number; banglaSupportPercent: number };
   /** The hero video staff chose in Site settings (docs/hero-video.md); absent or null: the one the site ships with. */

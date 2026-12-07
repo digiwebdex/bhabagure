@@ -84,7 +84,17 @@ export async function SiteFooter({ locale, settings, emptySections = [] }: { loc
         </p>
       ) : null}
       <p className="mb-1.5">{settings.address}</p>
-      <p className="mb-2">{t('footer.licence', { licence: f.digits(settings.civilAviationNo) })}</p>
+      {/* Each registration number only while switched on in Site settings → Licences (docs/licence-numbers.md). */}
+      {settings.civilAviationNo || settings.iataNo ? (
+        <p className="mb-2">
+          {[
+            settings.civilAviationNo ? t('footer.licence', { licence: f.digits(settings.civilAviationNo) }) : null,
+            settings.iataNo ? t('footer.iata', { iata: f.digits(settings.iataNo) }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      ) : null}
 
       {/* Every method the gateway takes, on one line, from SSLCommerz's own strip so it stays right as they add banks.
           Wider than a phone: it scrolls sideways rather than shrinking the marks past reading. */}

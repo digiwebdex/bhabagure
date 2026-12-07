@@ -28,8 +28,15 @@ const LEADS = 2;
 export async function AboutSection({ locale, team, stats, settings }: AboutSectionProps) {
   const t = await getTranslations({ locale });
   const f = formattersFor(locale);
-  const licence = f.digits(settings.civilAviationNo);
-  const paragraphs = (t.raw('about.paras') as string[]).map((_, i) => t(`about.paras.${i}`, { licence }));
+  const paragraphs = (t.raw('about.paras') as string[]).map((_, i) => t(`about.paras.${i}`));
+  // The registration numbers switched on in Site settings → Licences open the last paragraph (docs/licence-numbers.md).
+  const credentials = [
+    settings.civilAviationNo ? t('about.licenceSentence', { licence: f.digits(settings.civilAviationNo) }) : null,
+    settings.iataNo ? t('about.iataSentence', { iata: f.digits(settings.iataNo) }) : null,
+  ].filter((sentence): sentence is string => sentence !== null);
+  if (credentials.length > 0 && paragraphs.length > 0) {
+    paragraphs[paragraphs.length - 1] = [...credentials, paragraphs[paragraphs.length - 1]].join(' ');
+  }
   const facts = aboutFacts(t, f, stats, settings);
   const leads = team.slice(0, LEADS);
   // Team switched off in Site settings (docs/website-features.md): the story and its figures stay, the people go.

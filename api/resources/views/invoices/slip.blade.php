@@ -58,6 +58,10 @@
     <strong>{{ $company['name'] }}</strong>
     @if ($company['address'])<span>{{ $company['address'] }}</span>@endif
     @if ($company['phones'])<span class="num">{{ $company['phones'] }}</span>@endif
+    {{-- The registration numbers switched on in Site settings → Licences (docs/licence-numbers.md). --}}
+    @if ($company['civilAviationNo'] || $company['iataNo'])
+      <span class="num" data-region="licences">{{ implode(' · ', array_filter([$company['civilAviationNo'] ? 'Civil Aviation: '.$company['civilAviationNo'] : null, $company['iataNo'] ? 'IATA: '.$company['iataNo'] : null])) }}</span>
+    @endif
   </header>
 
   <h1>{{ $delivery ? 'Delivery Receipt' : ($kind === 'quotation' ? 'Quotation' : 'Invoice') }}</h1>

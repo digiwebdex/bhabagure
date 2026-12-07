@@ -29,6 +29,7 @@ use App\Services\Media\HeroVideo;
 use App\Support\Brand;
 use App\Support\CreatorProfile;
 use App\Support\LandingPreviewToken;
+use App\Support\Licences;
 use App\Support\Money;
 use App\Support\Payments\EmiRates;
 use App\Support\Payments\PaymentOptions;
@@ -276,8 +277,12 @@ class PublicContentController extends Controller
         $settings = SiteSetting::query()->whereIn('key', SiteSettingKeys::PUBLIC)->pluck('value', 'key');
         // The hero video as the page plays it: its URLs, never the stored paths (docs/hero-video.md).
         $hero = HeroVideo::present();
+        $licences = Licences::shown();
 
         return $this->data((object) ($settings->all() + [
+            // Each registration number only while switched on, else null: the website leaves it out (docs/licence-numbers.md).
+            'civilAviationNo' => $licences['civilAviation'],
+            'iataNo' => $licences['iata'],
             'hero' => $hero === null ? null : ['videoUrl' => $hero['videoUrl'], 'posterUrl' => $hero['posterUrl']],
             // Every feature, on unless switched off in Site settings (docs/website-features.md).
             'features' => WebsiteFeatures::all(),

@@ -535,12 +535,15 @@
     "paras": [
       "Bhabaghure Holidays Aviation is a travel agency and tour operator working out of Agargaon, Dhaka. Group tours to Nepal and Thailand, domestic packages, air tickets, hotel bookings and visa support — all in one place.",
       "Every group travels with our own Bangla-speaking operator, present from departure to return. What is and is not included is written down before you pay — there are no hidden charges.",
-      "Civil Aviation registration no. {licence}. We accept bank transfer, card, mobile banking and bKash, and email an invoice for every booking."
+      "We accept bank transfer, card, mobile banking and bKash, and email an invoice for every booking."
     ],
+    "licenceSentence": "Civil Aviation registration no. {licence}.",
+    "iataSentence": "IATA accreditation no. {iata}.",
     "facts": {
       "packages": "Tour packages",
       "destinations": "Destination countries",
       "licence": "Civil Aviation no.",
+      "iata": "IATA no.",
       "hours": "Open every day"
     },
     "team": "Our team",
@@ -592,6 +595,7 @@
   "footer": {
     "copyright": "© {year} Bhabaghure Holidays Aviation · Bangladesh",
     "licence": "Civil Aviation registration no. {licence}",
+    "iata": "IATA accreditation no. {iata}",
     "explore": "Explore",
     "reach": "Get in touch",
     "social": "Follow us",

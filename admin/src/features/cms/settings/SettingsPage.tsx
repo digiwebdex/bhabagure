@@ -89,8 +89,8 @@ export function SettingsPage() {
             {(value, set, error) => <TextArea label={t('settings.address')} value={value} onChange={set} error={error('value')} hint={t('settings.addressHint')} />}
           </SettingCard>
 
-          <SettingCard settingKey="civilAviationNo" title="Licence" initial={data.civilAviationNo ?? ''}>
-            {(value, set, error) => <TextInput label={t('settings.civilAviationNo')} value={value} onChange={set} error={error('value')} />}
+          <SettingCard settingKey="licences" title={t('settings.licences.title')} initial={data.licences ?? NO_LICENCES}>
+            {(value, set, error) => <LicenceFields value={value} set={set} error={error} />}
           </SettingCard>
 
           <SettingCard settingKey="hours" title="Opening hours" initial={data.hours ?? { opens: 9, closes: 19 }}>
@@ -208,6 +208,49 @@ function CodeDeliveryNote({ codes }: { codes: CodeDelivery }) {
     <p className="m-0 text-12 text-app-muted" data-testid="code-delivery">
       {t('settings.codesOk', { sent: dateTime(codes.lastSentAt!) })}
     </p>
+  )
+}
+
+type LicencesValue = NonNullable<SiteSettings['licences']>
+type LicenceKind = keyof LicencesValue
+
+/** What the card starts from when the API sends none (an older API): both empty and off. */
+const NO_LICENCES: LicencesValue = { civilAviation: { number: null, enabled: false }, iata: { number: null, enabled: false } }
+
+/**
+ * Licences card body (docs/licence-numbers.md): a switch per number, and the number while it is switched on. Off keeps a
+ * number for later; only numbers switched on print on invoices, quotations, slips, brochures and the website.
+ */
+function LicenceFields({ value, set, error }: { value: LicencesValue; set: (value: LicencesValue) => void; error: (field: string) => string | undefined }) {
+  const { t } = useTranslation()
+  const kinds: LicenceKind[] = ['civilAviation', 'iata']
+
+  return (
+    <div className="flex flex-col gap-4" data-testid="licences">
+      <p className="m-0 text-12 text-app-muted">{t('settings.licences.hint')}</p>
+      {kinds.map((kind) => {
+        const licence = value[kind]
+        const update = (patch: Partial<LicencesValue[LicenceKind]>) => set({ ...value, [kind]: { ...licence, ...patch } })
+        return (
+          <div key={kind} className="flex flex-col gap-2.5" data-testid={`licence-${kind}`}>
+            <Switch label={t(`settings.licences.${kind}.label`)} checked={licence.enabled} onChange={(enabled) => update({ enabled })} hint={licence.enabled ? t('settings.licences.printed') : t('settings.licences.notPrinted')} />
+            {error(`value.${kind}.enabled`) ? <span className="text-12 font-semibold text-red">{error(`value.${kind}.enabled`)}</span> : null}
+            {licence.enabled ? (
+              <TextInput
+                label={t(`settings.licences.${kind}.number`)}
+                value={licence.number ?? ''}
+                onChange={(number) => update({ number: number === '' ? null : number })}
+                error={error(`value.${kind}.number`)}
+                hint={t(`settings.licences.${kind}.hint`)}
+                inputMode={kind === 'iata' ? 'numeric' : undefined}
+                maxLength={kind === 'iata' ? 12 : 40}
+                autoComplete="off"
+              />
+            ) : null}
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
